@@ -143,7 +143,7 @@ function matches(r){
 }
 function render(){
  let list=recipes.filter(r=>(!favMode||favorites.includes(r.id))&&(!$('category').value||r.cat===$('category').value)&&(!$('time').value||r.time<=+$('time').value));
- if(query.length)list=list.map(r=>({...r,score:matches(r)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
+if(query.length)list=list.map(r=>({...r,score:matches(r)})).filter(r=>r.score===query.length).sort((a,b)=>b.score-a.score);
  $('heading').textContent=favMode?'♡ Улюблені рецепти':query.length?'🔎 Знайдені рецепти':'🍽️ Рецепти для натхнення';
  $('description').textContent=query.length?'Спочатку страви з найбільшою кількістю збігів.':'Обирай те, що хочеться приготувати сьогодні.';
  $('results').innerHTML=list.map(r=>`<article class="card"><div class="pic">${r.emoji}</div><div class="content"><div class="meta">${r.cat} · ${r.time} хв</div><h3>${r.name}</h3><p>${r.desc}</p><div class="ingredients">${query.length?'Збігів: '+r.score+' із '+query.length+' · ':''}${r.ing.join(' · ')}</div><div class="actions"><button class="soft" onclick="showRecipe(${r.id})">Рецепт</button><button class="soft" onclick="toggleFavorite(${r.id})">${favorites.includes(r.id)?'♥':'♡'}</button></div></div></article>`).join('');
