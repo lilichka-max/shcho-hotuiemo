@@ -1,2 +1,5 @@
-# shcho-hotuiemo
-Ukrainian cooking service - recipes and ideas for every kitchen.
+# Що готуємо? 🍳
+
+Український кулінарний сервіс — рецепти, ідеї та натхнення для кожної кухні.
+
+Готуємо з того, що є під рукою, або знаходимо щось особливе!
