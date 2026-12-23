@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Що готуємо?</title>
+<style>
+:root{--brown:#a95636;--cream:#fffaf3;--ink:#38291f;--soft:#f6e8dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:bold;color:var(--brown)}
+button,select,input{font:inherit}
+button{border:0;border-radius:12px;padding:12px 17px;cursor:pointer;font-weight:bold}
+.primary{background:var(--brown);color:white}
+.soft{background:var(--soft);color:var(--brown)}
+.hero{padding:55px 6%;background:#f4dfce;text-align:center}
+.hero h1{font-size:clamp(34px,6vw,55px);margin:0 0 15px}
+.hero h1 span{color:var(--brown)}
+.hero p{font-size:18px;line-height:1.5}
+.wrap{max-width:1050px;margin:auto;padding:30px 18px}
+h2{font-size:27px}
+.panel{background:white;padding:22px;border-radius:20px;border:1px solid #eadfd4}
+input,select{padding:14px;border:1px solid #ddd;border-radius:11px;background:white;min-width:0}
+.search{display:flex;gap:10px}
+.search input{flex:1;width:100%}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.chips button{background:#fff4e9;color:#79533e;font-size:13px;padding:9px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.filters select{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.card{background:white;border:1px solid #eadfd4;border-radius:17px;overflow:hidden}
+.pic{height:130px;background:#f5e3d3;display:grid;place-items:center;font-size:65px}
+.card:nth-child(3n+2) .pic{background:#e9eddf}
+.card:nth-child(3n) .pic{background:#f4e4e5}
+.content{padding:15px}
+.meta{font-size:12px;color:var(--brown);font-weight:bold}
+.card h3{margin:9px 0}
+.card p{color:#806f62;font-size:14px;line-height:1.4}
+.ingredients{font-size:12px;color:#806f62;line-height:1.6}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button:first-child{flex:1}
+.empty{text-align:center;padding:30px;color:#806f62}
+footer{text-align:center;background:var(--ink);color:white;padding:30px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;padding:15px;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modalbox{background:var(--cream);padding:24px;border-radius:20px;width:100%;max-width:550px;max-height:85vh;overflow:auto}
+.modalbox li{margin:10px 0;line-height:1.5}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:38px 15px}}
+@media(max-width:430px){.grid{gap:9px}.content{padding:10px}.pic{height:100px}.card h3{font-size:15px}.search{flex-direction:column}.search button{width:100%}.filters{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Що готуємо? 🍳</div>
+ <button class="soft" onclick="showFavorites()">♡ Обране <span id="count">0</span></button>
+</header>
+
+<section class="hero">
+ <h1>Що сьогодні <span>готуємо?</span></h1>
+ <p>Від простих страв із того, що є вдома,<br>до кулінарних шедеврів для особливих моментів.</p>
+ <button class="primary" onclick="document.getElementById('search').scrollIntoView({behavior:'smooth'})">Знайти свій рецепт</button>
+</section>
+
+<main class="wrap" id="search">
+ <h2>🥕 Що є у твоєму холодильнику?</h2>
+ <p>Введи продукти через пробіл або кому.</p>
+ <div class="panel">
+  <div class="search">
+   <input id="products" placeholder="Наприклад: яйця борошно молоко цукор">
+   <button class="primary" onclick="searchRecipes()">Знайти страви</button>
+  </div>
+  <div class="chips">
+   <button onclick="quick('картопля яйця')">🥔 Картопля й яйця</button>
+   <button onclick="quick('курка вершки гриби')">🍗 Курка та вершки</button>
+   <button onclick="quick('банан шоколад')">🍫 Солоденьке</button>
+   <button onclick="quick('лосось лимон')">🐟 Щось особливе</button>
+  </div>
+  <div class="filters">
+   <select id="category" onchange="render()">
+    <option value="">Усі категорії</option>
+    <option>Основні страви</option>
+    <option>Сніданки</option>
+    <option>Десерти</option>
+    <option>Випічка</option>
+    <option>Салати</option>
+   </select>
+   <select id="time" onchange="render()">
+    <option value="">Будь-який час</option>
+    <option value="20">До 20 хвилин</option>
+    <option value="40">До 40 хвилин</option>
+   </select>
+  </div>
+ </div>
+
+ <h2 id="heading">🍽️ Рецепти для натхнення</h2>
+ <p id="description">Обирай те, що хочеться приготувати сьогодні.</p>
+ <div class="grid" id="results"></div>
+ <div class="empty" id="empty" hidden>Поки немає відповідних рецептів. Спробуй інші продукти ❤️</div>
+</main>
+
+<footer>
+ <h2>Що готуємо? 🍳</h2>
+ <p>Твоя кухня. Твої продукти. Безліч ідей.</p>
+ <small>Кулінарний сервіс для кожного.</small>
+</footer>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <button class="soft" onclick="closeModal()">Закрити ✕</button>
+  <div id="recipeDetail"></div>
+ </div>
+</div>
+
+<script>
+const recipes=[
+{id:1,name:'Деруни зі сметаною',emoji:'🥔',cat:'Основні страви',time:30,ing:['картопля','яйця','борошно','цибуля','сметана'],desc:'Золотисті домашні деруни.',steps:['Натри картоплю на тертці та відіжми зайву рідину.','Додай яйця, борошно, сіль та цибулю.','Викладай ложкою на гарячу пательню.','Смаж з обох боків до золотистої скоринки.']},
+{id:2,name:'Сирники',emoji:'🥞',cat:'Сніданки',time:25,ing:['кисломолочний сир','яйця','борошно','цукор'],desc:'Ніжні сирники з рум’яною скоринкою.',steps:['Розімни сир виделкою.','Додай яйце, цукор та борошно.','Сформуй невеликі сирники.','Обсмаж на помірному вогні до готовності.']},
+{id:3,name:'Омлет із сиром',emoji:'🍳',cat:'Сніданки',time:10,ing:['яйця','молоко','сир','масло'],desc:'Швидкий та ситний сніданок.',steps:['Збий яйця з молоком.','Розтопи масло на пательні.','Вилий суміш та накрий кришкою.','Додай сир і готуй до його розплавлення.']},
+{id:4,name:'Курка у вершковому соусі',emoji:'🍗',cat:'Основні страви',time:35,ing:['курка','вершки','гриби','часник','сир'],desc:'Ніжна курка з ароматним соусом.',steps:['Наріж курку та обсмаж.','Додай гриби й часник.','Влий вершки.','Тушкуй до готовності м’яса.']},
+{id:5,name:'Банановий десерт із шоколадом',emoji:'🍫',cat:'Десерти',time:15,ing:['банан','шоколад','вершки','горіхи'],desc:'Солодкий десерт без складного приготування.',steps:['Розтопи шоколад із вершками.','Наріж банан.','Полий шоколадом.','За бажанням додай горіхи.']},
+{id:6,name:'Запечений лосось',emoji:'🐟',cat:'Основні страви',time:25,ing:['лосось','лимон','часник','олія'],desc:'Риба з лимоном для особливої вечері.',steps:['Розігрій духовку до 200 °C.','Посоли рибу, додай часник та олію.','Поклади лимон.','Запікай приблизно 12–18 хвилин залежно від товщини.']},
+{id:7,name:'Млинці',emoji:'🥞',cat:'Сніданки',time:30,ing:['борошно','молоко','яйця','цукор'],desc:'Тоненькі млинці для будь-якої начинки.',steps:['Змішай яйця, молоко, борошно та цукор.','Дай тісту постояти 10 хвилин.','Змасти пательню маслом.','Випікай тонкі млинці з обох боків.']},
+{id:8,name:'Яблучний пиріг',emoji:'🍎',cat:'Випічка',time:50,ing:['яблука','борошно','яйця','цукор','масло'],desc:'Домашня випічка з яблуками.',steps:['Збий яйця з цукром.','Додай масло та борошно.','Вмішай нарізані яблука.','Випікай при 180 °C приблизно 35–40 хвилин.']},
+{id:9,name:'Паста з пармезаном',emoji:'🍝',cat:'Основні страви',time:20,ing:['паста','пармезан','масло','часник','вершки'],desc:'Паста у ніжному сирному соусі.',steps:['Відвари пасту до готовності.','Прогрій масло з часником.','Додай вершки та пармезан.','Змішай із пастою.']},
+{id:10,name:'Салат із грушею та сиром',emoji:'🥗',cat:'Салати',time:15,ing:['груша','сир','рукола','горіхи','мед'],desc:'Незвичайне поєднання солодкого й солоного.',steps:['Промий руколу.','Наріж грушу.','Додай сир та горіхи.','Заправ медом і краплею олії.']},
+{id:11,name:'Картопля по-селянськи',emoji:'🍟',cat:'Основні страви',time:40,ing:['картопля','паприка','часник','олія'],desc:'Ароматна картопля зі спеціями.',steps:['Наріж картоплю часточками.','Додай олію, паприку та часник.','Виклади на деко.','Запікай при 210 °C до рум’яності.']},
+{id:12,name:'Брускети з томатами',emoji:'🍅',cat:'Сніданки',time:15,ing:['хліб','помідори','часник','базилік','олія'],desc:'Хрусткий хліб із соковитими томатами.',steps:['Підсуши хліб.','Наріж помідори.','Додай базилік та олію.','Виклади суміш на хліб.']}
+];
+
+let query=[],favorites=JSON.parse(localStorage.getItem('favorites')||'[]'),favMode=false;
+const synonyms={'мука':'борошно','яйце':'яйця','яйц':'яйця','картошка':'картопля','помідор':'помідори','гриб':'гриби','банани':'банан','куряче':'курка','філе':'курка','масло':'масло','цукор':'цукор','молока':'молоко','вершки':'вершки','розпушувач':'розпушувач'};
+
+function normalize(s){return s.toLocaleLowerCase('uk-UA').replace(/[^а-яіїєґa-z0-9]/gi,'')}
+function parseProducts(raw){
+ let parts=raw.trim().toLocaleLowerCase('uk-UA').split(/[,;\n]+/).flatMap(x=>x.trim().split(/\s+/)).filter(Boolean);
+ return [...new Set(parts.map(x=>synonyms[normalize(x)]||normalize(x)))];
+}
+function matches(r){
+ let found=query.filter(q=>r.ing.some(i=>normalize(i).includes(q)||q.includes(normalize(i))));
+ return found.length;
+}
+function render(){
+ let list=recipes.filter(r=>(!favMode||favorites.includes(r.id))&&(!$('category').value||r.cat===$('category').value)&&(!$('time').value||r.time<=+$('time').value));
+ if(query.length)list=list.map(r=>({...r,score:matches(r)})).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
+ $('heading').textContent=favMode?'♡ Улюблені рецепти':query.length?'🔎 Знайдені рецепти':'🍽️ Рецепти для натхнення';
+ $('description').textContent=query.length?'Спочатку страви з найбільшою кількістю збігів.':'Обирай те, що хочеться приготувати сьогодні.';
+ $('results').innerHTML=list.map(r=>`<article class="card"><div class="pic">${r.emoji}</div><div class="content"><div class="meta">${r.cat} · ${r.time} хв</div><h3>${r.name}</h3><p>${r.desc}</p><div class="ingredients">${query.length?'Збігів: '+r.score+' із '+query.length+' · ':''}${r.ing.join(' · ')}</div><div class="actions"><button class="soft" onclick="showRecipe(${r.id})">Рецепт</button><button class="soft" onclick="toggleFavorite(${r.id})">${favorites.includes(r.id)?'♥':'♡'}</button></div></div></article>`).join('');
+ $('empty').hidden=list.length>0;
+ $('count').textContent=favorites.length;
+}
+function searchRecipes(){query=parseProducts($('products').value);favMode=false;render()}
+function quick(v){$('products').value=v;searchRecipes();$('heading').scrollIntoView({behavior:'smooth'})}
+function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];localStorage.setItem('favorites',JSON.stringify(favorites));render()}
+function showFavorites(){favMode=!favMode;query=[];$('products').value='';render();$('heading').scrollIntoView({behavior:'smooth'})}
+function showRecipe(id){
+ let r=recipes.find(x=>x.id===id);
+ $('recipeDetail').innerHTML=`<h2>${r.emoji} ${r.name}</h2><p>${r.desc}</p><h3>Інгредієнти</h3><ul>${r.ing.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Приготування</h3><ol>${r.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+ $('modal').classList.add('show');
+}
+function closeModal(){$('modal').classList.remove('show')}
+$('products').addEventListener('keydown',e=>{if(e.key==='Enter')searchRecipes()});
+function $(id){return document.getElementById(id)}
+render();
+</script>
+</body>
+</html>
