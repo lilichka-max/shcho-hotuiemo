@@ -129,7 +129,7 @@ fetch('./recipes.json')
   emoji:'🍽️',
   cat:r.category,
   time:(r.prep_time_min||0)+(r.cook_time_min||0),
-  ing:r.ingredients.map(x=>x.name),
+  ing:r.ingredients.map(x=>[x.quantity,x.unit,x.name].filter(Boolean).join(' ')),
   desc:r.country+' · '+r.cuisine,
   steps:r.steps
  }));
